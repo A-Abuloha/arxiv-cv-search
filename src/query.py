@@ -76,7 +76,7 @@ abbreviations = {
     "vit": "vision transformer",
     "cv": "computer vision",
 }
-
+    
 with open("data/abbreviations.json") as f:
     autoAbbreviations = json.load(f)
 
