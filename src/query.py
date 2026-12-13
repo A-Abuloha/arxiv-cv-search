@@ -73,7 +73,8 @@ abbreviations = {
     "oct": "optical coherence tomography",
     "wsi": "whole slide imaging",
     "cnn": "convolutional neural network",
-    "vit": "vision transformer"
+    "vit": "vision transformer",
+    "cv": "computer vision",
 }
 
 with open("data/abbreviations.json") as f:

@@ -40,5 +40,4 @@ for i in corpusDF.index:
 
 with open("data/abbreviations.json", "w") as f:
     json.dump(result, f, indent=2)
-result
 print(f"Found {len(result)} abbreviations")
