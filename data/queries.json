@@ -1,0 +1,142 @@
+[
+  {
+    "id": "Q1",
+    "type": "keyword",
+    "text": "object detection",
+    "information_need": "Papers whose primary task is detecting and localizing objects in images or scenes.",
+    "why": "High document frequency across the corpus makes it hard for BM25 and dense search to separate core detection methods from papers that only use a detector as preprocessing."
+  },
+  {
+    "id": "Q2",
+    "type": "keyword",
+    "text": "image segmentation",
+    "information_need": "Papers proposing or evaluating pixel-level semantic, instance, or referring image segmentation.",
+    "why": "Underspecified query where relevant papers often use specific terms like semantic or instance segmentation instead of the exact phrase, testing dense retrieval over BM25."
+  },
+  {
+    "id": "Q3",
+    "type": "keyword",
+    "text": "text-to-image generation",
+    "information_need": "Papers focused on synthesizing or editing images conditioned on text descriptions.",
+    "why": "Hyphenation splitting in BM25 and synonym variation (such as image synthesis or conditional diffusion) require dense embeddings to bridge lexical gaps."
+  },
+  {
+    "id": "Q4",
+    "type": "keyword",
+    "text": "medical image diagnosis",
+    "information_need": "Papers using computer vision to detect, classify, or diagnose diseases in clinical imaging.",
+    "why": "Clinical papers rarely use the generic word diagnosis and instead name specific modalities or diseases like MRI, CT, or lesions, penalizing exact BM25 matching."
+  },
+  {
+    "id": "Q5",
+    "type": "keyword",
+    "text": "vision-language models",
+    "information_need": "Papers developing or adapting multimodal models that jointly process visual and textual inputs.",
+    "why": "Many papers use the acronym VLM or refer to specific architectures without spelling out the full phrase, testing abbreviation expansion and dense semantic matching."
+  },
+  {
+    "id": "Q6",
+    "type": "natural-language",
+    "text": "How can I generate images from a text prompt?",
+    "information_need": "Methods for generating visual images from natural-language text prompts.",
+    "why": "Conversational filler words dilute BM25 term weights while verb forms like generate miss morphological variants like generation or synthesis without dense retrieval."
+  },
+  {
+    "id": "Q7",
+    "type": "natural-language",
+    "text": "What methods segment tumors or organs in CT and MRI scans?",
+    "information_need": "Deep learning methods for segmenting anatomical organs, tumors, or lesions in CT or MRI volumes.",
+    "why": "Individual papers typically focus on one organ or modality rather than all four listed terms, penalizing BM25 scoring when only a subset of query keywords appears."
+  },
+  {
+    "id": "Q8",
+    "type": "natural-language",
+    "text": "How can deep vision models achieve real-time efficiency with low latency on edge devices?",
+    "information_need": "Techniques for compressing, accelerating, or reducing inference latency of computer vision models.",
+    "why": "High-level user goals like edge devices and low latency must map to technical mechanisms in abstracts such as pruning, distillation, or FLOPs reduction via dense embeddings."
+  },
+  {
+    "id": "Q9",
+    "type": "natural-language",
+    "text": "How do multimodal architectures align visual and textual features for fine-grained perception?",
+    "information_need": "Vision-language architectures that align image and text representations for detailed localization or grounding.",
+    "why": "Requires capturing relational intent between visual-text alignment and fine-grained tasks rather than simple keyword co-occurrence in BM25."
+  },
+  {
+    "id": "Q10",
+    "type": "natural-language",
+    "text": "How do detection models handle images from self-driving cars and drones?",
+    "information_need": "Object detection methods designed for autonomous driving, vehicles, or aerial UAV imagery.",
+    "why": "Informal terms like self-driving cars and drones rarely appear in abstracts, which instead use domain vocabulary like autonomous driving, LiDAR, or UAV."
+  },
+  {
+    "id": "Q11",
+    "type": "ambiguous",
+    "text": "SSL",
+    "information_need": "Self-supervised or semi-supervised learning methods that reduce the need for manual labels.",
+    "why": "SSL can mean self-supervised or semi-supervised learning, but abbreviation expansion only adds self-supervised, so semi-supervised papers may be missed."
+  },
+  {
+    "id": "Q12",
+    "type": "ambiguous",
+    "text": "diffusion",
+    "information_need": "Generative denoising diffusion models for image synthesis and editing.",
+    "why": "Diffusion can also mean diffusion MRI or other diffusion processes, not only diffusion models."
+  },
+  {
+    "id": "Q13",
+    "type": "ambiguous",
+    "text": "mask",
+    "information_need": "Pixel-level segmentation masks predicted for object or region delineation.",
+    "why": "Mask refers both to segmentation output masks and to random patch or token masking used in masked autoencoder pretraining, confusing context-free BM25 matching."
+  },
+  {
+    "id": "Q14",
+    "type": "ambiguous",
+    "text": "mAP",
+    "information_need": "Object detection papers evaluated using the Mean Average Precision metric.",
+    "why": "Lowercasing turns the detection metric mAP into the common word map, which collides with feature maps and attention maps in BM25."
+  },
+  {
+    "id": "Q15",
+    "type": "ambiguous",
+    "text": "prompt",
+    "information_need": "Text prompts used to condition image generation or vision-language models.",
+    "why": "Prompt refers both to natural-language text prompts in generation and to spatial point or box prompts in interactive segmentation models like SAM."
+  },
+  {
+    "id": "Q16",
+    "type": "noisy",
+    "text": "objct detecton in imags",
+    "information_need": "Papers whose primary task is detecting and localizing objects in images or scenes.",
+    "why": "All content words contain character deletions that break exact BM25 lookup and distort dense embeddings unless corrected by edit distance."
+  },
+  {
+    "id": "Q17",
+    "type": "noisy",
+    "text": "medcal imge segmantation",
+    "information_need": "Papers focused on segmenting anatomical structures, organs, or lesions in medical images.",
+    "why": "Missing and substituted vowels in domain terms degrade both BM25 lexical matching and dense representations when edit distance fails to recover every token."
+  },
+  {
+    "id": "Q18",
+    "type": "noisy",
+    "text": "difusion modle for img genration",
+    "information_need": "Papers using diffusion models for image generation and synthesis.",
+    "why": "Typos plus the shorthand img; edit distance wrongly corrects modle to module and img is not expanded, so this tests whether dense search can still recover."
+  },
+  {
+    "id": "Q19",
+    "type": "noisy",
+    "text": "vison languge modles",
+    "information_need": "Papers developing or adapting multimodal models that jointly process visual and textual inputs.",
+    "why": "Dropped characters and missing hyphenation across all three words eliminate exact BM25 matches and force reliance on edit distance recovery and dense search."
+  },
+  {
+    "id": "Q20",
+    "type": "noisy",
+    "text": "adverarial robstness ood corrupton",
+    "information_need": "Papers improving vision model robustness against adversarial attacks, distribution shifts, or visual corruptions.",
+    "why": "Heavy spelling errors on rare technical terms leave only the short acronym OOD intact, testing abbreviation expansion alongside edit distance recovery."
+  }
+]
