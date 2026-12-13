@@ -2,13 +2,16 @@ import sys
 sys.path.append("src")
 import bm25, dense, fusion, query
 import streamlit as st
+import re
 
 st.title("arXiv Computer Vision Search")
 userQuery = st.text_input("Search")
 model = st.selectbox("Model", ["BM25", "Dense", "Fusion"])
-phraseOnly = st.checkbox("Match exact phrase")
 
 if userQuery:
+    cleanQuery = userQuery.replace("“", '"').replace("”", '"')
+    phrases = re.findall(r'"(.*?)"', cleanQuery)  
+
     tokens = query.processQuery(userQuery)
     fixedQuery = " ".join(tokens)
     resultList = []
@@ -32,10 +35,15 @@ if userQuery:
         for i, score in results:
             resultList.append((score, i))
 
-    if phraseOnly:
+    if phrases:
         phraseList = []
         for score, i in resultList:
-            if query.hasPhrase(i, userQuery): phraseList.append((score, i))
+            allFound = True
+            for phrase in phrases:
+                if not query.hasPhrase(i, phrase):
+                    allFound = False
+            if allFound:
+                phraseList.append((score, i))
         resultList = phraseList
 
     resultList = resultList[:10]

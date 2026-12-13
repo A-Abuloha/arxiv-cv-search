@@ -20,22 +20,22 @@ emb = model.encode(documents)
 
 # False returns only paper indices for Fusion ,RRF uses ranks, not cosine similarity scores
 # True returns paper indices and cosine similarity scores for the GUI.
-def search(query, return_scores=False):     
+def search(query, return_scores=False, minScore=0.25):
     query_emb = model.encode([query])
     dense_scores = cosine_similarity(query_emb, emb)[0]
-    top_10 = dense_scores.argsort()[::-1]
+    order = dense_scores.argsort()[::-1]
+
+    kept = []
+    for i in order:
+        if dense_scores[i] >= minScore:
+            kept.append(int(i))
 
     if return_scores:
         results = []
-
-        for i in top_10:
-            score = float(dense_scores[i])
-            idx = int(i)
-
-            results.append((score, idx))
-
+        for i in kept:
+            results.append((float(dense_scores[i]), i))
         return results
 
-    return top_10
+    return kept
 
  

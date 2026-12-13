@@ -1,3 +1,4 @@
+import json
 from bm25 import docFreq, corpusDF
 from preprocess import preProcess
 
@@ -32,7 +33,11 @@ def correctWord(word):
     if (word in docFreq or word.isdigit() or len(word) <= 3): return word
 
     bestWord = word
-    bestDistance = 3 # Only words 1 or 2 edits away should count as a typo
+
+    if len(word) <= 5:
+        bestDistance = 2   # short words: only 1 edit allowed
+    else:
+        bestDistance = 3   # longer words: up to 2 edits    
 
     for term in docFreq:
         distance = editDistance(word, term)
@@ -71,12 +76,22 @@ abbreviations = {
     "vit": "vision transformer"
 }
 
+with open("data/abbreviations.json") as f:
+    autoAbbreviations = json.load(f)
+
+for key in autoAbbreviations:
+    if key not in abbreviations:
+        abbreviations[key] = autoAbbreviations[key]
+
 def processQuery(query):
 
     words = preProcess(query)
     tokens = []
 
     for word in words:
+        if word not in abbreviations and word.endswith("s") and word[:-1] in abbreviations:
+            word = word[:-1] # Plural handling 
+
         if word in abbreviations: 
             tokens.append(word)
             for abb in abbreviations[word].split():
