@@ -1,0 +1,13 @@
+type,system,P@10,Recall@100,MAP,nDCG@10
+ambiguous,BM25,0.68,0.7817,0.5394,0.7067
+ambiguous,Dense,0.3,0.192,0.1216,0.3453
+ambiguous,Fusion,0.56,0.8067,0.4667,0.5869
+keyword,BM25,0.78,0.9189,0.6474,0.7976
+keyword,Dense,0.66,0.9116,0.5657,0.705
+keyword,Fusion,0.7,0.9756,0.677,0.7202
+natural-language,BM25,0.58,0.8458,0.458,0.5937
+natural-language,Dense,0.58,0.9002,0.5114,0.561
+natural-language,Fusion,0.66,0.9789,0.6095,0.6896
+noisy,BM25,0.82,0.9094,0.6533,0.8127
+noisy,Dense,0.66,0.8708,0.5509,0.6996
+noisy,Fusion,0.78,0.938,0.687,0.7856
