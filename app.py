@@ -1,12 +1,18 @@
 import sys
 sys.path.append("src")
-import bm25, dense, fusion, query
+import bm25, dense, fusion, query, ltr
 import streamlit as st
 import re
 
 st.title("arXiv Computer Vision Search")
 userQuery = st.text_input("Search")
-model = st.selectbox("Model", ["BM25", "Dense", "Fusion"])
+
+# Phase 2: toggle between the Phase 1 ranking and the learned ranking
+ranking = st.radio("Ranking", ["Phase 1 fusion ranking", "Learned ranking"], horizontal=True)
+if ranking == "Phase 1 fusion ranking":
+    model = st.selectbox("Model", ["BM25", "Dense", "Fusion"], index=2)
+else:
+    model = "Learned"
 
 if userQuery:
     cleanQuery = userQuery.replace("“", '"').replace("”", '"')
@@ -34,6 +40,12 @@ if userQuery:
 
         for i, score in results:
             resultList.append((score, i))
+
+    elif model == "Learned":
+        learned = ltr.learnedSearch(userQuery)
+
+        for k in learned.index:
+            resultList.append((learned.loc[k, "score"], learned.loc[k, "doc"]))
 
     if phrases:
         phraseList = []
@@ -68,6 +80,18 @@ if userQuery:
             else:
                 highlighted.append(word)
         st.markdown(" ".join(highlighted) + "...")
+
+        # Phase 2: explain why the learned model ranked this paper here
+        if model == "Learned":
+            row = learned[learned["doc"] == i].iloc[0]
+            parts = ltr.explain(row)
+            with st.expander(f"Why this rank? (Phase 1 fusion rank: {row['fusionRank']})"):
+                st.write("Pushed this paper **up**:")
+                for contribution, name, value in parts[:3]:
+                    st.write(f"- {ltr.descriptions[name]} = {value:.2f} → {contribution:+.2f}")
+                st.write("Pushed this paper **down**:")
+                for contribution, name, value in parts[-2:]:
+                    st.write(f"- {ltr.descriptions[name]} = {value:.2f} → {contribution:+.2f}")
 
         st.divider()
 
