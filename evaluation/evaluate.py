@@ -24,8 +24,16 @@ def rankFusion(text):
     results = fusion.hybrid_search(text, top_k=len(bm25.corpusDF))
     return [bm25.corpusDF.loc[i, "arxiv_id"] for i, score in results]
 
+# Phase 2: learned ranking made by training/train_ltr.py.
+# Each query was scored by a model that never saw that query's topic in training.
+learnedRankings = pd.read_csv("reports/ltr_test_rankings.csv")
+
+def rankLearned(queryId):
+    queryRows = learnedRankings[learnedRankings["query_id"] == queryId]
+    return list(queryRows["arxiv_id"])
+
 # Dict with our systems for easier access
-systems = {"BM25": rankBM25, "Dense": rankDense, "Fusion": rankFusion}
+systems = {"BM25": rankBM25, "Dense": rankDense, "Fusion": rankFusion, "Learned": rankLearned}
 
 
 def precisionAt10(ranked, relevant):
@@ -63,7 +71,10 @@ for q in queries:
     fixedQuery = " ".join(query.processQuery(q["text"]))
 
     for name, rankSys in systems.items():
-        ranked = rankSys(fixedQuery)
+        if name == "Learned":
+            ranked = rankLearned(q["id"])
+        else:
+            ranked = rankSys(fixedQuery)
         rows.append({
             "query_id": q["id"],
             "type": q["type"],
