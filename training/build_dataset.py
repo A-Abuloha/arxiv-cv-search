@@ -7,7 +7,7 @@ import features
 with open("data/queries.json") as f:
     queries = json.load(f)
 
-labels = pd.read_csv("data/relevance.csv", dtype=str)
+labels = pd.read_csv("data/relevance_full.csv", dtype=str)
 relevantLabels = labels[labels["relevant"] == "1"]
 
 tables = []

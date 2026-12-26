@@ -8,8 +8,7 @@ import bm25, dense, fusion, query
 with open("data/queries.json") as f:
     queries = json.load(f)
 
-labels = pd.read_csv("data/relevance.csv", dtype=str)
-
+labels = pd.read_csv("data/relevance_full.csv", dtype=str)
 
 def rankBM25(text):
     results = bm25.search(text)
