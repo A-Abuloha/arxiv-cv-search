@@ -2,6 +2,7 @@ import sys
 import json 
 import math 
 import pandas as pd 
+from scipy.stats import wilcoxon
 sys.path.append("src")
 import bm25, dense, fusion, query
 
@@ -77,6 +78,7 @@ for q in queries:
         rows.append({
             "query_id": q["id"],
             "type": q["type"],
+            "subtopic": q["subtopic"],
             "system": name,
             "P@10": precisionAt10(ranked, relevant),
             "Recall@100": recallAt100(ranked, relevant),
@@ -105,3 +107,30 @@ print(byType.round(3))
 overall.round(4).to_csv("reports/eval_overall.csv")
 byType.round(4).to_csv("reports/eval_by_type.csv")
 print("Saved to reports")
+
+bySubtopic = result.groupby(["subtopic", "system"])[metricsSystems].mean()
+bySubtopic = bySubtopic.rename(columns={"AP": "MAP"})
+print("by sub-topic:")
+print(bySubtopic.round(3))
+bySubtopic.round(4).to_csv("reports/eval_by_subtopic.csv")
+
+
+# Paired significance tests
+fusionAP = result[result["system"] == "Fusion"]["AP"]
+learnedAP = result[result["system"] == "Learned"]["AP"]
+
+stat, p = wilcoxon(learnedAP, fusionAP)
+print(f"Wilcoxon test on AP: p = {p:.3f}")
+
+if p < 0.05:
+    print("The difference is significant")
+else:
+    print("The difference is not significant (Could be chance)")
+
+# Helped / hurt AP per query
+fusionByQuery = result[result["system"] == "Fusion"].set_index("query_id")["AP"]
+learnedByQuery = result[result["system"] == "Learned"].set_index("query_id")["AP"]
+diff = (learnedByQuery - fusionByQuery).sort_values()
+
+print("\nAP difference per query, most hurt first then least:")
+print(diff.round(2))

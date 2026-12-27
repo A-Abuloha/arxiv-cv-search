@@ -1,0 +1,17 @@
+subtopic,system,P@10,Recall@100,MAP,nDCG@10
+image generation,BM25,0.76,0.8946,0.6386,0.7686
+image generation,Dense,0.68,0.6526,0.508,0.7012
+image generation,Fusion,0.76,0.932,0.7061,0.7864
+image generation,Learned,0.76,0.9587,0.7163,0.7617
+image segmentation,BM25,0.7,0.7206,0.5122,0.7407
+image segmentation,Dense,0.58,0.6928,0.4711,0.6036
+image segmentation,Fusion,0.72,0.816,0.5786,0.7365
+image segmentation,Learned,0.66,0.8405,0.5514,0.6839
+medical image analysis,BM25,0.85,0.8613,0.64,0.8798
+medical image analysis,Dense,0.7,0.7576,0.5045,0.7475
+medical image analysis,Fusion,0.825,0.9664,0.6605,0.8262
+medical image analysis,Learned,0.8,0.929,0.6629,0.8564
+object detection,BM25,0.7333,0.8369,0.5495,0.7374
+object detection,Dense,0.5167,0.7421,0.4159,0.5235
+object detection,Fusion,0.6667,0.8983,0.6007,0.7183
+object detection,Learned,0.7833,0.9235,0.6363,0.8134
