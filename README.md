@@ -11,12 +11,18 @@ A search engine for 430 computer vision papers from arxiv, Built as part of a co
 - Collection details: 'data/collection_log.md'
 - statistics report: 'reports/corpus_statistics.pdf'
 
-## Setup
+## Run with Docker (one command)
+```
+docker compose up --build
+```
+Then open http://localhost:8501
+
+## Setup (without Docker)
 ```
 pip install -r requirements.txt
 ```
 
-## Run
+## Run (without Docker)
 ```
 streamlit run app.py
 ```
@@ -30,7 +36,7 @@ streamlit run app.py
 --> The list of pyhton libraries the project needs so anyone can install them all in one go.<br>
 
 ### app.py
---> The website the user sees, it has a search box, chooses between BM25, dense or fusion.
+--> The website the user sees, it has a search box, chooses between BM25, dense or fusion. In Phase 2 it has a toggle between "Phase 1 fusion ranking" and "Learned ranking", and explains why the learned model ranked each paper where it is.
 
 ### src/collect.py
 --> connects to arXiv, Downloads the papers for each sub-topic and saves them in one table (.CSV file)
@@ -65,3 +71,37 @@ streamlit run app.py
 ### ai-logs/phase1/index.md
 --> Ai chats, Which tool and what it helped with.
 
+## Phase 2
+
+### data/queries.json
+--> The 20 evaluation queries (5 keyword, 5 natural-language, 5 ambiguous, 5 noisy), each with its information need, sub-topic and why it is hard.
+
+### evaluation/pool.py
+--> Builds the pool of papers to judge for each query (top 25 BM25 + top 25 dense + top 25 dense on the information need).
+
+### data/relevance.csv
+--> Our manual relevance judgments for the pooled papers (1 = relevant, 0 = not).
+
+### evaluation/auto_relevance.py
+--> Uses our manual judgments as references and labels the rest of the papers automatically, A paper is relevant only if it's close to our known relevant papers and to the information need. Saves data/relevance_full.csv
+
+### src/features.py
+--> Builds 13 features for each (query, paper) pair, like BM25 score, dense similarity, fusion score and word overlap.
+
+### training/build_dataset.py
+--> Builds the training table data/ltr_features.csv from the features and the relevance labels.
+
+### training/train_ltr.py
+--> Trains a logistic regression ranker with cross-validation by topic, saves the final model to data/ltr_model.pkl
+
+### src/ltr.py
+--> Loads the trained model, ranks papers with it and explains each ranking.
+
+### evaluation/evaluate.py
+--> Compares BM25, Dense, Fusion and Learned on P@10, Recall@100, MAP and nDCG@10 (overall, per query type and per sub-topic), runs a Wilcoxon significance test and lists where the learned ranking helped or hurt. Results are saved in reports/
+
+### Dockerfile / docker-compose.yml
+--> Builds and runs the whole project with one command.
+
+### ai-logs/phase2/index.md
+--> Ai chats for Phase 2, Which tool and what it helped with.
