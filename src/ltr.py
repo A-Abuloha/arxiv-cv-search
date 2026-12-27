@@ -29,6 +29,9 @@ descriptions = {
 def learnedSearch(userQuery):
     """Candidates sorted by the learned model's score (best first)."""
     table = features.extractFeatures(userQuery)
+    
+    table = table[(table["bm25"] > 0) | (table["dense"] >= 0.25)]
+    
     if len(table) == 0:
         return table
 
