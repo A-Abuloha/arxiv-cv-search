@@ -1,6 +1,6 @@
 import sys
 sys.path.append("src")
-import bm25, dense, fusion, query, ltr
+import bm25, dense, fusion, query, ltr, diversity
 import streamlit as st
 import re
 
@@ -9,6 +9,7 @@ userQuery = st.text_input("Search")
 
 # Phase 2: toggle between the Phase 1 ranking and the learned ranking
 ranking = st.radio("Ranking", ["Phase 1 fusion ranking", "Learned ranking"], horizontal=True)
+diversify = st.checkbox("Diversify results (MMR)")
 if ranking == "Phase 1 fusion ranking":
     model = st.selectbox("Model", ["BM25", "Dense", "Fusion"], index=2)
 else:
@@ -57,6 +58,10 @@ if userQuery:
             if allFound:
                 phraseList.append((score, i))
         resultList = phraseList
+
+    # Bonus: re-rank the top 30 for diversity
+    if diversify:
+        resultList = diversity.mmr(resultList)
 
     resultList = resultList[:10]
     if not resultList:
