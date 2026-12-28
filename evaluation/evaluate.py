@@ -4,7 +4,7 @@ import math
 import pandas as pd 
 from scipy.stats import wilcoxon
 sys.path.append("src")
-import bm25, dense, fusion, query
+import bm25, dense, fusion, query, diversity
 
 with open("data/queries.json") as f:
     queries = json.load(f)
@@ -134,3 +134,45 @@ diff = (learnedByQuery - fusionByQuery).sort_values()
 
 print("\nAP difference per query, most hurt first then least:")
 print(diff.round(2))
+
+paperIndex = {}
+for i, pid in enumerate(bm25.corpusDF["arxiv_id"]):
+    paperIndex[pid] = i
+
+# ILD@10 (Intra-List Distance): average distance (1 - cosine) between every pair in the top 10
+# Higher = the top 10 papers are more different from each other
+def ildAt10(ranked):
+    indexes = [paperIndex[pid] for pid in ranked[:10]]
+    total = 0
+    pairs = 0
+    for a in range(len(indexes)):
+        for b in range(a + 1, len(indexes)):
+            total += 1 - diversity.emb[indexes[a]] @ diversity.emb[indexes[b]]
+            pairs += 1
+    return total / pairs
+
+diversityRows = []
+
+for q in queries:
+    queryLabels = labels[labels["query_id"] == q["id"]]
+    relevant = set(queryLabels[queryLabels["relevant"] == "1"]["arxiv_id"])
+
+    # The learned ranking as (score, paperIndex), the same format app.py gives to MMR
+    queryRows = learnedRankings[learnedRankings["query_id"] == q["id"]]
+    resultList = [(score, paperIndex[pid]) for pid, score in zip(queryRows["arxiv_id"], queryRows["score"])]
+
+    for lam in [1.0, 0.9, 0.7, 0.5, 0.3]:
+        reranked = diversity.mmr(resultList, lam=lam)
+        ranked = [bm25.corpusDF.loc[i, "arxiv_id"] for score, i in reranked]
+
+        diversityRows.append({
+            "lambda": lam,
+            "P@10": precisionAt10(ranked, relevant),
+            "nDCG@10": ndcgAt10(ranked, relevant),
+            "ILD@10": ildAt10(ranked),
+        })
+
+diversityTable = pd.DataFrame(diversityRows).groupby("lambda")[["P@10", "nDCG@10", "ILD@10"]].mean()
+print("\nMMR on the learned ranking (lambda = 1.0 means no diversity):")
+print(diversityTable.round(3))
+diversityTable.round(4).to_csv("reports/eval_diversity.csv")
