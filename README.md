@@ -74,6 +74,9 @@ streamlit run app.py
 - **eval_overall.csv, eval_by_type.csv, eval_by_subtopic.csv, eval_per_query.csv** --> Evaluation results from evaluate.py. (Phase 2)
 - **eval_diversity.csv** --> MMR results for each lambda value. (Phase 2)
 
+### demo/ (Phase 2)
+- **demo_video_link.md** --> The link to our Phase 2 demo video (5 min) on Google Drive. It shows the ranking toggle, a strong result (Q20), a failure case (Q7) with the "Why this rank?" explanation, and the MMR bonus.
+
 ### ai-logs/
 - **phase1/index.md** --> Ai chats, Which tool and what it helped with.
 - **phase2/index.md** --> Ai chats for Phase 2, Which tool and what it helped with.
